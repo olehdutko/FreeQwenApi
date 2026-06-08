@@ -1,7 +1,5 @@
 # FreeQwenApi
 
-> **Локальний OpenAI-compatible проксі до Qwen Chat** від ГРАЦ ЕМУ — [t.me/forgetmeai](https://t.me/forgetmeai).
-> Текст, моделі Qwen 3.7, файли, Open WebUI, Hermes/LiteLLM, а тепер ще генерація зображень та відео через Qwen Chat.
 
 ![API](https://img.shields.io/badge/API-OpenAI--compatible-green)
 ![Qwen](https://img.shields.io/badge/Qwen-Chat-purple)
@@ -273,7 +271,6 @@ FreeQwenApi/
 
 - **Оригінальний проєкт**: [ForgetMeAI/FreeQwenApi](https://github.com/ForgetMeAI/FreeQwenApi) / [y13sint/FreeQwenApi](https://github.com/y13sint/FreeQwenApi)
 - **Форк (headless mode, документація ua)**: [olehdutko/FreeQwenApi](https://github.com/olehdutko/FreeQwenApi)
-- **Брендінг**: ForgetMeAI — [t.me/forgetmeai](https://t.me/forgetmeai)
 - **Ліцензія**: MIT
 
 Всі права на торгові марки Qwen та сервіси належать Alibaba Cloud. Цей проєкт є незалежним проксі і не належить до Alibaba або Qwen.
