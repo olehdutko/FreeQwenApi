@@ -3,6 +3,7 @@ import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import { saveSession, saveAuthToken } from './session.js';
 import { startManualAuthentication } from './auth.js';
 import { clearPagePool, getAuthToken } from '../api/chat.js';
+import { loadTokens, getAvailableToken } from '../api/tokenManager.js';
 import fs from 'fs';
 import path from 'path';
 import { logInfo, logError, logWarn, logDebug } from '../logger/index.js';
@@ -17,11 +18,52 @@ puppeteer.use(StealthPlugin());
 let browserInstance = null;
 let browserContext = null;
 export let isAuthenticated = false;
+let mockMode = false;
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+function createMockContext(tokenObj) {
+    return {
+        async goto(url, options) { return null; },
+        async evaluate(fn, ...args) {
+            const fnStr = fn.toString();
+            if (fnStr.includes("localStorage")) return tokenObj.token;
+            if (fnStr.includes("fetch")) {
+                try {
+                    const result = await fn(...args);
+                    console.log("[MOCK] fetch result type:", typeof result, "result:", JSON.stringify(result)?.substring(0,200));
+                    return result;
+                } catch (e) {
+                    console.error("[MOCK] fetch error:", e.message);
+                    return { success: false, error: e.message };
+                }
+            }
+            return null;
+        },
+        async cookies() { return []; },
+        async setCookie(...cookies) { return; },
+        async close() { return; },
+        async newPage() { return this; },
+        async storageState() { return { cookies: [], origins: [] }; },
+        browser() { return null; }
+    };
+}
+
 export async function initBrowser(visibleMode = true, skipManualRestart = false) {
     if (browserInstance) return true;
+    if (browserContext && mockMode) return true;
+
+    const forceMock = process.env.CHROME_HEADLESS === 'true' || process.env.SKIP_BROWSER === 'true';
+    if (forceMock) {
+        logInfo('Headless mock mode: skipping browser');
+        const tokenObj = getAvailableToken();
+        if (!tokenObj) { logError('No tokens found in tokens.json'); return false; }
+        mockMode = true;
+        browserContext = createMockContext(tokenObj);
+        isAuthenticated = true;
+        logInfo(`Mock mode active: ${tokenObj.id}`);
+        return true;
+    }
 
     logInfo('Инициализация браузера с Puppeteer Stealth...');
     try {
@@ -211,6 +253,13 @@ export async function restartBrowserInHeadlessMode() {
 }
 
 export async function shutdownBrowser() {
+    if (mockMode) {
+        browserInstance = null;
+        browserContext = null;
+        mockMode = false;
+        isAuthenticated = false;
+        return;
+    }
     try {
         try { await clearPagePool(); } catch (e) { logError('Ошибка при очистке пула страниц', e); }
         if (browserInstance) {
