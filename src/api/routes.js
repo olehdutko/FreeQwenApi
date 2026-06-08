@@ -171,7 +171,7 @@ async function resolveQwenChatId(effectiveChatId, mappedModel) {
         return qwenChatId;
     }
 
-    if (effectiveChatId && effectiveChatId.startsWith('chat_')) {
+    if (effectiveChatId) {
         try {
             const created = await createChatV2(mappedModel, 'Сессия OpenWebUI');
             if (created && created.chatId) {
